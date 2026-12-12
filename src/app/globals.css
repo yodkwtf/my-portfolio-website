@@ -90,6 +90,7 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.65;
+  overflow-x: clip;
   transition:
     background-color 0.3s var(--ease),
     color 0.2s var(--ease);
@@ -502,6 +503,8 @@ select:focus-visible {
   border-radius: 4px;
   font-size: 0.875em;
   font-family: var(--font-mono), monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Remove Tailwind typography's default backtick decoration around inline code */

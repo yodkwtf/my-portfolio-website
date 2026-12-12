@@ -16,7 +16,7 @@ export function LatestBlogsSection() {
   return (
     <section className="py-24 px-6">
       <div className="mx-auto max-w-7xl">
-        <div className="flex items-end justify-between mb-12">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-12">
           <SectionHeader
             label="Writing"
             heading="Thoughts on the craft."
@@ -25,9 +25,13 @@ export function LatestBlogsSection() {
           />
           <Link
             href="/blog"
-            className="hidden md:flex btn btn-ghost gap-1.5 text-sm shrink-0"
+            className="group/cta inline-flex items-center gap-1.5 text-sm font-medium text-accent-fg hover:text-accent-strong transition-colors shrink-0 self-start md:self-end"
           >
-            All posts <ArrowRight size={15} />
+            All posts
+            <ArrowRight
+              size={15}
+              className="transition-transform group-hover/cta:translate-x-0.5"
+            />
           </Link>
         </div>
 
@@ -64,11 +68,6 @@ export function LatestBlogsSection() {
           </div>
         )}
 
-        <div className="mt-8 flex justify-center md:hidden">
-          <Link href="/blog" className="btn btn-outline gap-2">
-            All posts <ArrowRight size={15} />
-          </Link>
-        </div>
       </div>
     </section>
   );

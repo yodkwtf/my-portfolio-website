@@ -26,7 +26,7 @@ export async function FeaturedProjectsSection() {
   return (
     <section className="py-20 bg-surface-subtle">
       <div className="px-6 mb-12">
-        <div className="max-w-7xl mx-auto flex items-end justify-between">
+        <div className="max-w-7xl mx-auto flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionHeader
             label="Selected Work"
             heading="Projects I'm proud of."
@@ -35,9 +35,13 @@ export async function FeaturedProjectsSection() {
           />
           <Link
             href="/projects"
-            className="hidden md:flex btn btn-ghost gap-1.5 text-sm shrink-0"
+            className="group/cta inline-flex items-center gap-1.5 text-sm font-medium text-accent-fg hover:text-accent-strong transition-colors shrink-0 self-start md:self-end"
           >
-            All projects <ArrowRight size={15} />
+            All projects
+            <ArrowRight
+              size={15}
+              className="transition-transform group-hover/cta:translate-x-0.5"
+            />
           </Link>
         </div>
       </div>
@@ -50,12 +54,6 @@ export async function FeaturedProjectsSection() {
             </AnimateIn>
           ))}
         </div>
-      </div>
-
-      <div className="mt-10 px-6 flex justify-center md:hidden">
-        <Link href="/projects" className="btn btn-outline gap-2">
-          View all projects <ArrowRight size={15} />
-        </Link>
       </div>
     </section>
   );

@@ -5,7 +5,7 @@ import { ArrowUpRight, Mail } from 'lucide-react';
 
 export function CTASection() {
   return (
-    <section className="py-24 px-6 border-t border-border">
+    <section className="py-24 px-6 border-t border-border overflow-hidden">
       <AnimateIn>
         <div className="mx-auto max-w-3xl text-center space-y-6 relative">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-40 bg-accent-500/10 blur-3xl rounded-full pointer-events-none" />
