@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TagPillProps {
@@ -5,17 +6,33 @@ interface TagPillProps {
   active?: boolean;
   onClick?: () => void;
   href?: string;
+  showRemove?: boolean;
   className?: string;
 }
 
-export function TagPill({ label, active, onClick, className }: TagPillProps) {
+export function TagPill({
+  label,
+  active,
+  onClick,
+  showRemove,
+  className,
+}: TagPillProps) {
   if (onClick) {
     return (
       <button
         onClick={onClick}
-        className={cn("tag-pill cursor-pointer", active && "active", className)}
+        aria-pressed={active}
+        className={cn(
+          "tag-pill cursor-pointer",
+          active && "active",
+          active && showRemove && "inline-flex items-center gap-1",
+          className,
+        )}
       >
         {label}
+        {active && showRemove && (
+          <X size={12} aria-hidden className="-mr-0.5 shrink-0 opacity-80" />
+        )}
       </button>
     );
   }

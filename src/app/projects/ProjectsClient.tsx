@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { ProjectCard } from '@/components/ui/ProjectCard';
 import { TagPill } from '@/components/ui/TagPill';
@@ -8,27 +9,80 @@ import type { Project } from '@/types';
 
 const ALL = 'All';
 
+function parseTags(raw: string | null): string[] {
+  if (!raw) return [];
+  return Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean),
+    ),
+  );
+}
+
 export function ProjectsClient({ projects }: { projects: Project[] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
   const [search, setSearch] = useState('');
-  const [activeTag, setActiveTag] = useState(ALL);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const initialized = useRef(false);
 
   const allTags = useMemo(() => {
     const techs = projects.flatMap((p) => p.techStack ?? []);
-    return [ALL, ...Array.from(new Set(techs)).sort()];
+    return Array.from(new Set(techs)).sort();
   }, [projects]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q') ?? '';
+    const tags = parseTags(params.get('tags'));
+    /* eslint-disable react-hooks/set-state-in-effect -- seed client state from the URL once on mount */
+    if (q) setSearch(q);
+    if (tags.length) setSelectedTags(tags);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    initialized.current = true;
+  }, []);
+
+  // Keep the URL in sync so filters + search survive a refresh / share.
+  useEffect(() => {
+    if (!initialized.current) return;
+    const params = new URLSearchParams();
+    if (search.trim()) params.set('q', search.trim());
+    if (selectedTags.length) params.set('tags', selectedTags.join(','));
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [search, selectedTags, pathname, router]);
+
+  const toggleTag = useCallback((tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
+  }, []);
+
+  const clearAll = useCallback(() => {
+    setSearch('');
+    setSelectedTags([]);
+  }, []);
+
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return projects.filter((p) => {
-      const matchTag = activeTag === ALL || p.techStack?.includes(activeTag);
-      const q = search.toLowerCase();
+      // AND logic: a project must include every selected tag.
+      const matchTags =
+        selectedTags.length === 0 ||
+        selectedTags.every((t) => p.techStack?.includes(t));
       const matchSearch =
         !q ||
         p.title.toLowerCase().includes(q) ||
         p.summary?.toLowerCase().includes(q) ||
         p.techStack?.some((t) => t.toLowerCase().includes(q));
-      return matchTag && matchSearch;
+      return matchTags && matchSearch;
     });
-  }, [projects, activeTag, search]);
+  }, [projects, selectedTags, search]);
+
+  const hasFilters = selectedTags.length > 0 || search.trim().length > 0;
 
   return (
     <div className="space-y-7">
@@ -62,19 +116,26 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
           className="text-xs font-mono text-ink-faint sm:ml-auto"
         >
           {filtered.length} project{filtered.length !== 1 ? 's' : ''}
-          {activeTag !== ALL && ` using "${activeTag}"`}
-          {search && ` matching "${search}"`}
+          {selectedTags.length > 0 &&
+            ` using ${selectedTags.map((t) => `"${t}"`).join(' + ')}`}
+          {search.trim() && ` matching "${search.trim()}"`}
         </p>
       </div>
 
-      {/* Tag filters - separate row, wrap freely */}
+      {/* Tag filters - separate row, wrap freely. Selecting multiple narrows with AND. */}
       <div className="flex flex-wrap gap-2">
+        <TagPill
+          label={ALL}
+          active={selectedTags.length === 0}
+          onClick={() => setSelectedTags([])}
+        />
         {allTags.map((tag) => (
           <TagPill
             key={tag}
             label={tag}
-            active={activeTag === tag}
-            onClick={() => setActiveTag(tag)}
+            active={selectedTags.includes(tag)}
+            showRemove
+            onClick={() => toggleTag(tag)}
           />
         ))}
       </div>
@@ -96,15 +157,14 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
           <p className="text-sm text-ink-faint">
             Try a different search or filter.
           </p>
-          <button
-            onClick={() => {
-              setSearch('');
-              setActiveTag(ALL);
-            }}
-            className="btn btn-outline mt-4 text-sm"
-          >
-            Clear filters
-          </button>
+          {hasFilters && (
+            <button
+              onClick={clearAll}
+              className="btn btn-outline mt-4 text-sm"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       )}
     </div>
