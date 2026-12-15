@@ -25,16 +25,16 @@ A **domain** is the address you own (`yourdomain.com`). A **subdomain** is an ad
 
 Three separate services are at work, and it helps to keep them apart in your head:
 
-- **Domain registrar** — where you bought and renew the domain (Hostinger, Namecheap, GoDaddy).
-- **DNS provider** — where DNS records live and nameservers are managed. This can be your registrar, Cloudflare, or Netlify DNS.
-- **Hosting provider** — where the app actually runs (Netlify, Vercel, Render, etc.).
+- **Domain registrar** - where you bought and renew the domain (Hostinger, Namecheap, GoDaddy).
+- **DNS provider** - where DNS records live and nameservers are managed. This can be your registrar, Cloudflare, or Netlify DNS.
+- **Hosting provider** - where the app actually runs (Netlify, Vercel, Render, etc.).
 
 You don't need to move your domain registration to use a different DNS or hosting provider.
 
 <Callout type="info" title="The one rule that prevents most problems">
   Always create DNS records at the provider whose nameservers are currently
   active for your domain. Adding a domain inside Netlify does not mean Netlify
-  controls your DNS — records added in the wrong place simply do nothing.
+  controls your DNS - records added in the wrong place simply do nothing.
 </Callout>
 
 ## Before you start
@@ -47,7 +47,7 @@ For every project, have these ready:
 
 Deploy first and confirm the provider URL works. Then attach the custom domain.
 
-## Step 1 — Add the domain in Netlify
+## Step 1 - Add the domain in Netlify
 
 Open the specific Netlify site that should receive the traffic (not your main portfolio site), then:
 
@@ -58,7 +58,7 @@ Open the specific Netlify site that should receive the traffic (not your main po
 
 Dashboard labels change over time, so if your menu looks different, look for the Domain management area and the option to add an existing domain.
 
-## Step 2 — Find the DNS record Netlify expects
+## Step 2 - Find the DNS record Netlify expects
 
 If your DNS is hosted outside Netlify, the new domain will show as **Pending DNS verification**. Open it and Netlify will display the record it needs. For a subdomain, this is typically a CNAME pointing at that site's own `*.netlify.app` hostname:
 
@@ -68,7 +68,7 @@ If your DNS is hosted outside Netlify, the new domain will show as **Pending DNS
 
 The target above is only an example. Use the exact value Netlify shows you.
 
-## Step 3 — Create the record at your DNS provider
+## Step 3 - Create the record at your DNS provider
 
 Which dashboard you use depends on who your domain's nameservers point to. Not sure? Check the nameservers in your registrar dashboard or run a public NS lookup. Hostinger nameservers mean you manage records at Hostinger, Cloudflare nameservers mean Cloudflare, and Netlify nameservers mean Netlify DNS. The place you bought the domain isn't necessarily the place DNS is managed.
 
@@ -95,13 +95,13 @@ If you delegated your nameservers to Netlify, open **DNS** in the team-level sid
 
 For a subdomain, the Name field is usually just the label (`cinematica`), not the full hostname. Some dashboards accept either, so follow the field hint.
 
-## Step 4 — Verify and enable HTTPS
+## Step 4 - Verify and enable HTTPS
 
 Back in the project's Domain management page, wait for DNS verification to complete. Once the domain is correctly configured, Netlify provisions the HTTPS certificate automatically. Then open `https://cinematica.yourdomain.com` in a private window to test it.
 
 DNS changes usually show up within minutes but can take up to 24 hours. Avoid repeatedly editing records while you wait, since that just makes problems harder to diagnose.
 
-## Step 5 — Repeat for every project
+## Step 5 - Repeat for every project
 
 Each project gets its own Netlify site, its own hostname, and its own record, always pointing at that site's own Netlify hostname:
 
@@ -152,13 +152,13 @@ If you do move DNS, add the domain to the new provider first and compare its imp
 
 ## Troubleshooting
 
-**Netlify says the domain isn't verified** — Check that the CNAME name is exactly right, the target is this project's Netlify hostname, and you edited the authoritative DNS provider. Also look for conflicting A, AAAA, or CNAME records on the same hostname, then wait for propagation and retry.
+**Netlify says the domain isn't verified** - Check that the CNAME name is exactly right, the target is this project's Netlify hostname, and you edited the authoritative DNS provider. Also look for conflicting A, AAAA, or CNAME records on the same hostname, then wait for propagation and retry.
 
-**The domain opens the wrong project** — Check which Netlify site has the domain assigned, and that the DNS target is that project's hostname rather than your portfolio's.
+**The domain opens the wrong project** - Check which Netlify site has the domain assigned, and that the DNS target is that project's hostname rather than your portfolio's.
 
-**HTTPS certificate is pending** — Make sure DNS resolves to the right provider and remove conflicting records. If you're using Cloudflare's proxy, test with DNS only. Then give provisioning some time.
+**HTTPS certificate is pending** - Make sure DNS resolves to the right provider and remove conflicting records. If you're using Cloudflare's proxy, test with DNS only. Then give provisioning some time.
 
-**The site broke after changing nameservers** — Compare the new DNS zone with the old provider's records and restore anything missing: root, `www`, subdomains, verification TXT, and MX records. Copy target values from each service's official setup instructions rather than guessing.
+**The site broke after changing nameservers** - Compare the new DNS zone with the old provider's records and restore anything missing: root, `www`, subdomains, verification TXT, and MX records. Copy target values from each service's official setup instructions rather than guessing.
 
 ## Checklist for every new project
 
